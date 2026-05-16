@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduConnect — শিক্ষক ও শিক্ষার্থীর সেতু</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Bengali:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0c12;--surface:#111420;--surface2:#181c2e;--surface3:#1e2338;--border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.12);--gold:#c9a84c;--gold2:#e8c97a;--gold-glow:rgba(201,168,76,0.18);--teal:#38bdf8;--teal-dim:rgba(56,189,248,0.1);--rose:#f87171;--green:#4ade80;--text:#f0f2ff;--text2:#8b92b8;--text3:#5a6080;--radius:16px;--radius-sm:10px;--shadow:0 8px 40px rgba(0,0,0,0.5);--shadow-gold:0 0 40px rgba(201,168,76,0.15)}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans','Noto Sans Bengali',sans-serif;min-height:100vh;overflow-x:hidden;font-size:14px}
+.screen{display:none;min-height:100vh;position:relative;z-index:1;flex-direction:column}
+.screen.active{display:flex}
+
+/* LOGIN */
+#loginScreen{align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at 70% 20%,rgba(201,168,76,.08) 0%,transparent 60%),radial-gradient(ellipse at 20% 80%,rgba(56,189,248,.06) 0%,transparent 50%)}
+.login-card{background:var(--surface);border:1px solid var(--border2);border-radius:24px;padding:44px 40px;width:100%;max-width:440px;box-shadow:var(--shadow),var(--shadow-gold);position:relative;overflow:hidden}
+.login-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,var(--gold),var(--teal),transparent)}
+.brand-logo{display:flex;align-items:center;gap:14px;margin-bottom:32px}
+.brand-icon{width:52px;height:52px;background:linear-gradient(135deg,var(--gold),var(--gold2));border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 4px 20px rgba(201,168,76,.3)}
+.brand-name{font-family:'Playfair Display',serif;font-size:26px;font-weight:700;background:linear-gradient(135deg,var(--gold),var(--gold2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.brand-tagline{font-size:10px;color:var(--text3);letter-spacing:1.5px;text-transform:uppercase;margin-top:2px}
+.login-title{font-family:'Playfair Display',serif;font-size:28px;font-weight:700;margin-bottom:6px}
+.login-sub{color:var(--text2);font-size:13px;margin-bottom:28px;line-height:1.5}
+.role-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:24px;background:var(--surface2);padding:5px;border-radius:var(--radius-sm);border:1px solid var(--border)}
+.role-tab{padding:11px;text-align:center;border-radius:8px;cursor:pointer;font-size:13px;font-weight:500;color:var(--text2);transition:all .25s;border:none;background:transparent}
+.role-tab.active{background:var(--surface3);color:var(--gold);border:1px solid rgba(201,168,76,.25)}
+.input-group{margin-bottom:18px}
+.input-label{font-size:11px;color:var(--text2);letter-spacing:.8px;text-transform:uppercase;margin-bottom:6px;display:block;font-weight:500}
+.input-wrap{position:relative}
+.input-prefix{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:var(--gold);font-size:13px;font-weight:600;font-family:'JetBrains Mono',monospace}
+.input-field{width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:13px 14px 13px 54px;color:var(--text);font-size:15px;font-family:'JetBrains Mono',monospace;letter-spacing:2px;transition:all .2s;outline:none}
+.input-field:focus{border-color:var(--gold);background:var(--surface3);box-shadow:0 0 0 3px var(--gold-glow)}
+.name-field{font-family:'DM Sans','Noto Sans Bengali',sans-serif!important;letter-spacing:normal!important;padding-left:46px!important}
+.btn-primary{width:100%;padding:14px;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#0a0c12;font-weight:700;font-size:14px;border:none;border-radius:var(--radius-sm);cursor:pointer;letter-spacing:.5px;transition:all .2s;font-family:'DM Sans',sans-serif}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(201,168,76,.35)}
+.btn-primary:disabled{opacity:.6;cursor:not-allowed;transform:none}
+.security-badge{display:flex;align-items:center;gap:8px;margin-top:16px;padding:9px 13px;background:rgba(74,222,128,.07);border:1px solid rgba(74,222,128,.15);border-radius:8px;font-size:11px;color:var(--green)}
+
+/* TOPBAR */
+.topbar{height:60px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 22px;gap:14px;position:sticky;top:0;z-index:100;backdrop-filter:blur(20px)}
+.topbar-brand{display:flex;align-items:center;gap:9px;font-family:'Playfair Display',serif;font-size:19px;font-weight:700;background:linear-gradient(135deg,var(--gold),var(--gold2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;white-space:nowrap}
+.topbar-brand-icon{width:32px;height:32px;background:linear-gradient(135deg,var(--gold),var(--gold2));border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px}
+.topbar-center{flex:1;display:flex;justify-content:center}
+.nav-pills{display:flex;gap:3px;background:var(--surface2);padding:3px;border-radius:11px;border:1px solid var(--border)}
+.nav-pill{padding:6px 15px;border-radius:9px;font-size:12px;font-weight:500;color:var(--text2);cursor:pointer;border:none;background:transparent;transition:all .2s}
+.nav-pill.active{background:var(--surface3);color:var(--gold);border:1px solid rgba(201,168,76,.2)}
+.topbar-right{display:flex;align-items:center;gap:9px}
+.user-chip{display:flex;align-items:center;gap:9px;background:var(--surface2);border:1px solid var(--border2);border-radius:50px;padding:5px 13px 5px 5px}
+.user-avatar{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#0a0c12}
+.teacher-avatar{background:linear-gradient(135deg,var(--gold),var(--gold2))}
+.student-avatar{background:linear-gradient(135deg,var(--teal),#60a5fa)}
+.user-info-name{font-size:12px;font-weight:600;color:var(--text)}
+.notif-btn{width:34px;height:34px;border-radius:9px;background:var(--surface2);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;color:var(--text2);font-size:15px;transition:all .2s}
+.notif-btn:hover{border-color:var(--gold);color:var(--gold)}
+.notif-badge{position:absolute;top:-4px;right:-4px;width:16px;height:16px;background:var(--rose);border-radius:50%;font-size:9px;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;border:2px solid var(--bg)}
+.logout-btn{padding:6px 13px;background:transparent;border:1px solid var(--border2);border-radius:8px;color:var(--text2);font-size:11px;cursor:pointer;transition:all .2s}
+.logout-btn:hover{border-color:var(--rose);color:var(--rose)}
+
+/* LAYOUT */
+.app-body{display:grid;grid-template-columns:250px 1fr;flex:1;min-height:calc(100vh - 60px)}
+.sidebar{background:var(--surface);border-right:1px solid var(--border);padding:18px 14px;display:flex;flex-direction:column;gap:6px;overflow-y:auto}
+.sidebar-section-title{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1.5px;padding:6px 11px 3px;font-weight:600}
+.sidebar-item{display:flex;align-items:center;gap:11px;padding:10px 13px;border-radius:var(--radius-sm);cursor:pointer;color:var(--text2);font-size:13px;font-weight:500;transition:all .2s;border:1px solid transparent;position:relative}
+.sidebar-item:hover{background:var(--surface2);color:var(--text)}
+.sidebar-item.active{background:var(--surface2);color:var(--gold);border-color:rgba(201,168,76,.15)}
+.sidebar-item.active::before{content:'';position:absolute;left:0;top:25%;bottom:25%;width:3px;background:var(--gold);border-radius:0 4px 4px 0}
+.sidebar-icon{font-size:17px;width:19px;text-align:center}
+.sidebar-badge{margin-left:auto;background:var(--rose);color:#fff;font-size:9px;font-weight:700;padding:2px 6px;border-radius:50px;min-width:18px;text-align:center}
+.sidebar-divider{height:1px;background:var(--border);margin:6px 0}
+.main-content{overflow-y:auto;padding:24px;display:flex;flex-direction:column;gap:20px}
+
+/* CARDS */
+.page-header{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.page-title{font-family:'Playfair Display',serif;font-size:24px;font-weight:700;color:var(--text)}
+.page-sub{color:var(--text2);font-size:13px;margin-top:3px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px;position:relative;overflow:hidden;transition:border-color .2s}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:14px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;position:relative;overflow:hidden}
+.stat-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px}
+.stat-card.gold::after{background:linear-gradient(90deg,var(--gold),var(--gold2))}
+.stat-card.teal::after{background:linear-gradient(90deg,var(--teal),#60a5fa)}
+.stat-card.green::after{background:linear-gradient(90deg,var(--green),#34d399)}
+.stat-card.rose::after{background:linear-gradient(90deg,var(--rose),#fb923c)}
+.card-title{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--text3);font-weight:600;margin-bottom:6px}
+.card-value{font-family:'Playfair Display',serif;font-size:30px;font-weight:700;color:var(--text)}
+.card-detail{font-size:12px;color:var(--text2);margin-top:3px}
+
+/* AI BOX */
+.ai-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.ai-box-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.ai-box-title{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:600;color:var(--text)}
+.ai-badge{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#0a0c12;font-size:9px;font-weight:800;padding:2px 7px;border-radius:50px;letter-spacing:.5px}
+.ai-body{padding:22px}
+.subject-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.subject-chip{padding:5px 13px;border-radius:50px;font-size:11px;font-weight:500;cursor:pointer;border:1px solid var(--border2);background:var(--surface2);color:var(--text2);transition:all .2s}
+.subject-chip:hover,.subject-chip.active{border-color:var(--gold);color:var(--gold);background:var(--gold-glow)}
+.query-textarea{width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:14px;color:var(--text);font-size:13px;font-family:'DM Sans','Noto Sans Bengali',sans-serif;resize:none;min-height:115px;outline:none;transition:all .2s;line-height:1.65}
+.query-textarea:focus{border-color:var(--gold);background:var(--surface3);box-shadow:0 0 0 3px var(--gold-glow)}
+.query-textarea::placeholder{color:var(--text3)}
+.ai-controls{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;flex-wrap:wrap}
+.ai-controls-left{display:flex;gap:8px;align-items:center}
+.lang-select{background:var(--surface2);border:1px solid var(--border2);border-radius:8px;padding:8px 11px;color:var(--text);font-size:12px;outline:none;cursor:pointer;font-family:'DM Sans',sans-serif}
+.btn-generate{display:flex;align-items:center;gap:7px;padding:10px 20px;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#0a0c12;font-weight:700;font-size:13px;border:none;border-radius:9px;cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif}
+.btn-generate:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(201,168,76,.3)}
+.btn-generate:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn-secondary{display:flex;align-items:center;gap:6px;padding:9px 15px;background:var(--surface2);color:var(--text);font-weight:500;font-size:12px;border:1px solid var(--border2);border-radius:9px;cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif}
+.btn-secondary:hover{border-color:var(--teal);color:var(--teal)}
+.ai-response{margin-top:18px;display:none;flex-direction:column}
+.ai-response.visible{display:flex}
+.response-header{padding:12px 18px;background:rgba(201,168,76,.06);border:1px solid rgba(201,168,76,.15);border-radius:var(--radius-sm) var(--radius-sm) 0 0;display:flex;align-items:center;justify-content:space-between}
+.response-title{font-size:12px;color:var(--gold);font-weight:600;display:flex;align-items:center;gap:7px}
+.response-body{background:var(--surface2);border:1px solid rgba(201,168,76,.1);border-top:none;border-radius:0 0 var(--radius-sm) var(--radius-sm);padding:18px;font-size:13px;line-height:1.9;color:var(--text);white-space:pre-wrap;min-height:80px}
+.response-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.btn-action{display:flex;align-items:center;gap:5px;padding:8px 14px;border-radius:8px;font-size:12px;font-weight:500;cursor:pointer;border:1px solid;transition:all .2s;font-family:'DM Sans',sans-serif}
+.btn-action.pdf{border-color:rgba(56,189,248,.3);color:var(--teal);background:var(--teal-dim)}
+.btn-action.send{border-color:rgba(74,222,128,.3);color:var(--green);background:rgba(74,222,128,.07)}
+
+/* STUDENTS */
+.students-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.student-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;display:flex;flex-direction:column;align-items:center;gap:8px;transition:all .25s;text-align:center}
+.student-card:hover{border-color:rgba(56,189,248,.3);transform:translateY(-2px)}
+.student-ava{width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:700;color:#0a0c12;background:linear-gradient(135deg,var(--teal),#60a5fa)}
+.student-name{font-size:14px;font-weight:600;color:var(--text)}
+.student-phone{font-size:11px;color:var(--text3);font-family:'JetBrains Mono',monospace}
+.student-status{font-size:10px;font-weight:600;padding:3px 9px;border-radius:50px;background:rgba(74,222,128,.1);color:var(--green);border:1px solid rgba(74,222,128,.2)}
+
+/* FILES */
+.files-list{display:flex;flex-direction:column;gap:9px}
+.file-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 18px;display:flex;align-items:center;gap:12px}
+.file-icon{width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;background:rgba(56,189,248,.1)}
+.file-meta{flex:1}
+.file-name{font-size:13px;font-weight:600;color:var(--text);margin-bottom:2px}
+.file-info{font-size:11px;color:var(--text3)}
+.file-sent-to{font-size:11px;color:var(--teal);margin-top:2px}
+.received-file-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 18px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:all .2s}
+.received-file-item:hover{border-color:rgba(56,189,248,.3)}
+
+/* NOTIFS */
+.notif-list{display:flex;flex-direction:column;gap:8px}
+.notif-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 18px;display:flex;gap:12px;align-items:flex-start;position:relative;overflow:hidden}
+.notif-item.unread{border-color:rgba(201,168,76,.2);background:rgba(201,168,76,.03)}
+.notif-item.unread::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--gold)}
+.notif-dot{width:34px;height:34px;border-radius:9px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:15px}
+.notif-dot.highlight{background:rgba(248,215,111,.1)}
+.notif-dot.send{background:rgba(74,222,128,.1)}
+.notif-text{flex:1}
+.notif-msg{font-size:13px;color:var(--text);line-height:1.5}
+.notif-meta{font-size:11px;color:var(--text3);margin-top:3px}
+
+/* PDF VIEWER */
+.pdf-viewer{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.pdf-viewer-header{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.pdf-content{padding:20px;font-size:13px;line-height:2;color:var(--text);max-height:420px;overflow-y:auto;cursor:text;user-select:text}
+.pdf-content p{margin-bottom:10px;padding:2px 0;border-radius:3px;transition:background .2s}
+.pdf-content p.highlighted{background:rgba(250,204,21,.15);border-left:3px solid #facc15;padding-left:10px;margin-left:-13px}
+.pdf-content p:hover{background:rgba(255,255,255,.03)}
+
+/* MISC */
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.2);border-top-color:var(--gold);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.thinking-dots span{display:inline-block;animation:blink 1.4s infinite;font-size:17px;color:var(--gold)}
+.thinking-dots span:nth-child(2){animation-delay:.2s}
+.thinking-dots span:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:0}40%{opacity:1}}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(8px);z-index:200;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.open{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border2);border-radius:20px;padding:30px;width:100%;max-width:480px;box-shadow:var(--shadow);position:relative}
+.modal-title{font-family:'Playfair Display',serif;font-size:21px;font-weight:700;margin-bottom:6px}
+.modal-sub{color:var(--text2);font-size:13px;margin-bottom:20px}
+.modal-close{position:absolute;top:16px;right:16px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;width:30px;height:30px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text2);font-size:14px}
+.send-to-list{display:flex;flex-direction:column;gap:8px;margin-bottom:16px;max-height:220px;overflow-y:auto}
+.send-to-item{display:flex;align-items:center;gap:10px;padding:10px;background:var(--surface2);border-radius:9px;border:1px solid var(--border);cursor:pointer;transition:all .2s}
+.send-to-item:hover,.send-to-item.selected{border-color:rgba(74,222,128,.3);background:rgba(74,222,128,.05)}
+.item-check{width:17px;height:17px;border-radius:50%;border:2px solid var(--border2);margin-left:auto;transition:all .2s}
+.toast-container{position:fixed;bottom:22px;right:22px;z-index:9999;display:flex;flex-direction:column;gap:8px}
+.toast{background:var(--surface);border:1px solid var(--border2);border-radius:11px;padding:12px 16px;display:flex;align-items:center;gap:8px;font-size:13px;box-shadow:var(--shadow);animation:slideIn .3s ease;max-width:290px}
+.toast.success{border-color:rgba(74,222,128,.3)}
+.toast.info{border-color:rgba(56,189,248,.3)}
+.toast.err{border-color:rgba(248,113,113,.3)}
+@keyframes slideIn{from{transform:translateX(100px);opacity:0}to{transform:translateX(0);opacity:1}}
+.enc-strip{display:flex;align-items:center;justify-content:center;gap:5px;padding:5px;font-size:10px;color:var(--text3);border-top:1px solid var(--border)}
+.enc-dot{width:5px;height:5px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.welcome-hero{background:linear-gradient(135deg,var(--surface) 0%,var(--surface2) 100%);border:1px solid var(--border);border-radius:var(--radius);padding:26px 30px;display:flex;align-items:center;justify-content:space-between;overflow:hidden;position:relative}
+.welcome-hero::before{content:'';position:absolute;right:-40px;top:-40px;width:190px;height:190px;border-radius:50%;background:radial-gradient(circle,rgba(201,168,76,.12) 0%,transparent 70%)}
+.welcome-text{position:relative}
+.welcome-greeting{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+.welcome-name{font-family:'Playfair Display',serif;font-size:26px;font-weight:700;color:var(--text);margin-bottom:4px}
+.welcome-desc{font-size:13px;color:var(--text2)}
+.welcome-emoji{font-size:50px;position:relative;filter:drop-shadow(0 4px 12px rgba(0,0,0,.3))}
+.loading-overlay{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;gap:16px}
+.loading-logo{font-size:48px}
+.loading-text{font-family:'Playfair Display',serif;font-size:22px;color:var(--gold)}
+.loading-sub{font-size:13px;color:var(--text3)}
+
+@media(max-width:768px){
+  .app-body{grid-template-columns:1fr}
+  .sidebar{display:none}
+  .nav-pills{display:none}
+  .login-card{padding:32px 22px}
+  .main-content{padding:14px 12px 80px}
+  .user-info-name{display:none}
+  .page-title{font-size:20px}
+  .stats-grid{grid-template-columns:repeat(2,1fr);gap:10px}
+  .welcome-hero{padding:18px 16px;flex-direction:column;align-items:flex-start;gap:8px}
+  .welcome-emoji{font-size:36px}
+  .welcome-name{font-size:22px}
+  .students-grid{grid-template-columns:repeat(2,1fr);gap:10px}
+  .ai-controls{flex-direction:column;align-items:stretch}
+  .btn-generate{width:100%;justify-content:center}
+  .toast-container{bottom:76px;right:10px;left:10px}
+  .toast{max-width:100%}
+  .mobile-bottom-nav{display:block}
+}
+.mobile-bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--border2);z-index:150;padding:5px 0 env(safe-area-inset-bottom,5px)}
+.mobile-bottom-nav-inner{display:flex;justify-content:space-around;align-items:center}
+.mob-nav-item{display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 10px;border:none;background:transparent;color:var(--text3);font-size:10px;cursor:pointer;transition:all .2s;position:relative;font-family:'DM Sans',sans-serif}
+.mob-nav-item .mob-icon{font-size:19px}
+.mob-nav-item.active{color:var(--gold)}
+.mob-nav-badge{position:absolute;top:1px;right:4px;background:var(--rose);color:#fff;font-size:8px;font-weight:700;padding:1px 4px;border-radius:50px;min-width:14px;text-align:center}
+</style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="loading-logo">📚</div>
+  <div class="loading-text">EduConnect</div>
+  <div class="loading-sub">লোড হচ্ছে...</div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- MOBILE NAV -->
+<nav class="mobile-bottom-nav" id="mobileBottomNav">
+  <div class="mobile-bottom-nav-inner" id="mobileBottomNavInner"></div>
+</nav>
+
+<!-- SEND MODAL -->
+<div class="modal-overlay" id="sendModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeSendModal()">✕</button>
+    <h2 class="modal-title">📤 ফাইল পাঠান</h2>
+    <p class="modal-sub">কোন শিক্ষার্থীকে পাঠাবেন?</p>
+    <div class="send-to-list" id="sendToList"></div>
+    <button class="btn-primary" onclick="confirmSend()" style="margin-top:8px">✅ পাঠিয়ে দিন</button>
+  </div>
+</div>
+
+<!-- NOTIF MODAL -->
+<div class="modal-overlay" id="notifModal">
+  <div class="modal" style="max-width:540px">
+    <button class="modal-close" onclick="closeNotifModal()">✕</button>
+    <h2 class="modal-title">🔔 নোটিফিকেশন</h2>
+    <p class="modal-sub">সকল বার্তা</p>
+    <div id="notifModalList" style="display:flex;flex-direction:column;gap:8px;max-height:340px;overflow-y:auto;"></div>
+  </div>
+</div>
+
+<!-- LOGIN -->
+<div class="screen active" id="loginScreen">
+  <div class="login-card">
+    <div class="brand-logo">
+      <div class="brand-icon">📚</div>
+      <div>
+        <div class="brand-name">EduConnect</div>
+        <div class="brand-tagline">শিক্ষক ও শিক্ষার্থীর সেতু</div>
+      </div>
+    </div>
+    <h1 class="login-title">স্বাগতম</h1>
+    <p class="login-sub">মোবাইল নম্বর দিয়ে প্রবেশ করুন</p>
+    <div class="role-tabs">
+      <button class="role-tab active" id="tabTeacher" onclick="selectRole('teacher')">👨‍🏫 শিক্ষক</button>
+      <button class="role-tab" id="tabStudent" onclick="selectRole('student')">🎓 শিক্ষার্থী</button>
+    </div>
+    <div class="input-group">
+      <label class="input-label">মোবাইল নম্বর</label>
+      <div class="input-wrap">
+        <span class="input-prefix">+88</span>
+        <input type="tel" class="input-field" id="phoneInput" placeholder="01XXXXXXXXX" maxlength="11" onkeypress="if(event.key==='Enter')doLogin()">
+      </div>
+    </div>
+    <div class="input-group">
+      <label class="input-label">আপনার নাম</label>
+      <div class="input-wrap">
+        <span class="input-prefix" style="font-size:18px">👤</span>
+        <input type="text" class="input-field name-field" id="nameInput" placeholder="সম্পূর্ণ নাম লিখুন" onkeypress="if(event.key==='Enter')doLogin()">
+      </div>
+    </div>
+    <button class="btn-primary" id="loginBtn" onclick="doLogin()">🔑 প্রবেশ করুন</button>
+    <div class="security-badge"><span>🔒</span><span>End-to-End Encrypted · নিরাপদ সংযোগ</span></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div class="screen" id="appScreen">
+  <div class="topbar">
+    <div class="topbar-brand"><div class="topbar-brand-icon">📚</div>EduConnect</div>
+    <div class="topbar-center"><div class="nav-pills" id="navPills"></div></div>
+    <div class="topbar-right">
+      <div class="notif-btn" onclick="openNotifModal()">🔔<div class="notif-badge" id="notifBadge" style="display:none">0</div></div>
+      <div class="user-chip">
+        <div class="user-avatar" id="topbarAvatar"></div>
+        <div class="user-info-name" id="topbarName">—</div>
+      </div>
+      <button class="logout-btn" onclick="doLogout()">লগ আউট</button>
+    </div>
+  </div>
+  <div class="app-body">
+    <div class="sidebar" id="sidebar"></div>
+    <div class="main-content" id="mainContent"><div style="display:flex;align-items:center;justify-content:center;height:200px;color:var(--text3)"><div class="spinner"></div>&nbsp; লোড হচ্ছে...</div></div>
+  </div>
+  <div class="enc-strip"><div class="enc-dot"></div><span>সমস্ত তথ্য End-to-End Encrypted · EduConnect</span></div>
+</div>
+
+<script>
+// ═══════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════
+const S = {
+  role: 'teacher',
+  user: null,
+  tab: 'dash',
+  answer: '',
+  question: '',
+  subject: '',
+  selectedStudents: [],
+  students: [],
+  notifCount: 0,
+};
+
+// ═══════════════════════════════════════
+//  API HELPERS
+// ═══════════════════════════════════════
+async function api(endpoint, body) {
+  const r = await fetch(`/api/${endpoint}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  if (!r.ok) {
+    const e = await r.json().catch(() => ({}));
+    throw new Error(e?.error || `HTTP ${r.status}`);
+  }
+  return r.json();
+}
+
+async function db(action, payload = {}) {
+  return api('db', { action, payload });
+}
+
+// ═══════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════
+window.addEventListener('DOMContentLoaded', () => {
+  setTimeout(() => {
+    document.getElementById('loadingOverlay').style.display = 'none';
+  }, 800);
+});
+
+// ═══════════════════════════════════════
+//  LOGIN
+// ═══════════════════════════════════════
+function selectRole(r) {
+  S.role = r;
+  document.getElementById('tabTeacher').classList.toggle('active', r === 'teacher');
+  document.getElementById('tabStudent').classList.toggle('active', r === 'student');
+}
+
+async function doLogin() {
+  const phone = document.getElementById('phoneInput').value.trim();
+  const name  = document.getElementById('nameInput').value.trim();
+  if (!phone || phone.length < 10) { showToast('সঠিক মোবাইল নম্বর দিন', '⚠️'); return; }
+  if (!name) { showToast('আপনার নাম লিখুন', '⚠️'); return; }
+
+  const btn = document.getElementById('loginBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<div class="spinner"></div> প্রবেশ হচ্ছে...';
+
+  try {
+    const res = await db('login', { phone, name, role: S.role });
+    S.user = res.user;
+    btn.disabled = false;
+    btn.innerHTML = '🔑 প্রবেশ করুন';
+    switchToApp();
+  } catch (err) {
+    showToast('সংযোগ সমস্যা: ' + err.message, '❌');
+    btn.disabled = false;
+    btn.innerHTML = '🔑 প্রবেশ করুন';
+  }
+}
+
+function doLogout() {
+  S.user = null; S.tab = 'dash'; S.answer = ''; S.question = '';
+  document.getElementById('loginScreen').classList.add('active');
+  document.getElementById('appScreen').classList.remove('active');
+  document.getElementById('phoneInput').value = '';
+  document.getElementById('nameInput').value = '';
+  clearInterval(window._pollInterval);
+}
+
+// ═══════════════════════════════════════
+//  APP
+// ═══════════════════════════════════════
+async function switchToApp() {
+  document.getElementById('loginScreen').classList.remove('active');
+  document.getElementById('appScreen').classList.add('active');
+
+  const isT = S.user.role === 'teacher';
+  document.getElementById('topbarName').textContent = S.user.name;
+  const ava = document.getElementById('topbarAvatar');
+  ava.textContent = S.user.name[0].toUpperCase();
+  ava.className = 'user-avatar ' + (isT ? 'teacher-avatar' : 'student-avatar');
+
+  S.tab = 'dash';
+  buildSidebar(); buildNavPills(); buildMobileNav();
+  await renderTab();
+  await refreshNotifCount();
+
+  // Poll every 8 seconds for real-time updates
+  clearInterval(window._pollInterval);
+  window._pollInterval = setInterval(async () => {
+    await refreshNotifCount();
+    if (S.tab === 'notifs') await renderTab();
+  }, 8000);
+}
+
+async function refreshNotifCount() {
+  try {
+    const r = await db('getUnreadCount', { user_id: S.user.id });
+    S.notifCount = r.count || 0;
+    const badge = document.getElementById('notifBadge');
+    if (S.notifCount > 0) { badge.textContent = S.notifCount; badge.style.display = 'flex'; }
+    else { badge.style.display = 'none'; }
+    buildSidebar(); buildMobileNav();
+  } catch {}
+}
+
+// ═══════════════════════════════════════
+//  NAVIGATION
+// ═══════════════════════════════════════
+function buildSidebar() {
+  const isT = S.user.role === 'teacher';
+  const items = isT ? [
+    { icon: '🏠', label: 'ড্যাশবোর্ড', tab: 'dash' },
+    { icon: '🤖', label: 'AI উত্তর তৈরি', tab: 'ai' },
+    { icon: '🎓', label: 'শিক্ষার্থী তালিকা', tab: 'students' },
+    { icon: '📁', label: 'পাঠানো ফাইল', tab: 'files' },
+    { icon: '🔔', label: 'নোটিফিকেশন', tab: 'notifs', badge: S.notifCount },
+  ] : [
+    { icon: '🏠', label: 'ড্যাশবোর্ড', tab: 'dash' },
+    { icon: '📥', label: 'প্রাপ্ত ফাইল', tab: 'files' },
+    { icon: '🔔', label: 'নোটিফিকেশন', tab: 'notifs', badge: S.notifCount },
+  ];
+  document.getElementById('sidebar').innerHTML =
+    `<div class="sidebar-section-title">মেনু</div>` +
+    items.map(it => `
+      <div class="sidebar-item ${S.tab === it.tab ? 'active' : ''}" onclick="switchTab('${it.tab}')">
+        <span class="sidebar-icon">${it.icon}</span>
+        <span>${it.label}</span>
+        ${it.badge ? `<span class="sidebar-badge">${it.badge}</span>` : ''}
+      </div>`).join('') +
+    `<div class="sidebar-divider"></div>
+    <div style="padding:10px 13px;font-size:11px;color:var(--text3)">🔒 Encrypted<br>
+    <span style="font-family:'JetBrains Mono',monospace;font-size:10px">+88${S.user.phone}</span></div>`;
+}
+
+function buildNavPills() {
+  const isT = S.user.role === 'teacher';
+  const pills = isT
+    ? [{ l: 'ড্যাশ', t: 'dash' }, { l: 'AI উত্তর', t: 'ai' }, { l: 'শিক্ষার্থী', t: 'students' }, { l: 'ফাইল', t: 'files' }]
+    : [{ l: 'ড্যাশ', t: 'dash' }, { l: 'ফাইল', t: 'files' }, { l: 'নোটিফ', t: 'notifs' }];
+  document.getElementById('navPills').innerHTML =
+    pills.map(p => `<button class="nav-pill ${S.tab === p.t ? 'active' : ''}" onclick="switchTab('${p.t}')">${p.l}</button>`).join('');
+}
+
+function buildMobileNav() {
+  const isT = S.user.role === 'teacher';
+  const items = isT
+    ? [{ i: '🏠', l: 'হোম', t: 'dash' }, { i: '🤖', l: 'AI', t: 'ai' }, { i: '🎓', l: 'শিক্ষার্থী', t: 'students' }, { i: '📁', l: 'ফাইল', t: 'files' }, { i: '🔔', l: 'নোটিফ', t: 'notifs' }]
+    : [{ i: '🏠', l: 'হোম', t: 'dash' }, { i: '📥', l: 'ফাইল', t: 'files' }, { i: '🔔', l: 'নোটিফ', t: 'notifs' }];
+  document.getElementById('mobileBottomNavInner').innerHTML =
+    items.map(it => `
+      <button class="mob-nav-item ${S.tab === it.t ? 'active' : ''}" onclick="switchTab('${it.t}')">
+        <span class="mob-icon">${it.i}</span>
+        <span>${it.l}</span>
+        ${it.t === 'notifs' && S.notifCount > 0 ? `<span class="mob-nav-badge">${S.notifCount}</span>` : ''}
+      </button>`).join('');
+}
+
+async function switchTab(tab) {
+  S.tab = tab;
+  buildSidebar(); buildNavPills(); buildMobileNav();
+  await renderTab();
+}
+
+function setContent(html) {
+  document.getElementById('mainContent').innerHTML = html;
+}
+
+function loadingContent() {
+  setContent(`<div style="display:flex;align-items:center;justify-content:center;height:200px;color:var(--text3)"><div class="spinner"></div>&nbsp; লোড হচ্ছে...</div>`);
+}
+
+async function renderTab() {
+  const isT = S.user.role === 'teacher';
+  loadingContent();
+  if (isT) {
+    if (S.tab === 'dash') await renderTeacherDash();
+    else if (S.tab === 'ai') renderAIPanel();
+    else if (S.tab === 'students') await renderStudents();
+    else if (S.tab === 'files') await renderTeacherFiles();
+    else if (S.tab === 'notifs') await renderNotifs();
+  } else {
+    if (S.tab === 'dash') await renderStudentDash();
+    else if (S.tab === 'files') await renderStudentFiles();
+    else if (S.tab === 'notifs') await renderStudentNotifs();
+  }
+}
+
+// ═══════════════════════════════════════
+//  TEACHER PANELS
+// ═══════════════════════════════════════
+async function renderTeacherDash() {
+  try {
+    const [stuRes, fileRes] = await Promise.all([
+      db('getStudents'),
+      db('getSentFiles', { user_id: S.user.id }),
+    ]);
+    const stuCount = stuRes.students?.length || 0;
+    const fileCount = fileRes.files?.length || 0;
+    setContent(`
+      <div class="welcome-hero">
+        <div class="welcome-text">
+          <div class="welcome-greeting">শুভেচ্ছা</div>
+          <div class="welcome-name">${S.user.name}</div>
+          <div class="welcome-desc">👨‍🏫 শিক্ষক · AI-চালিত শিক্ষা প্ল্যাটফর্ম</div>
+        </div>
+        <div class="welcome-emoji">👨‍🏫</div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card gold"><div class="card-title">শিক্ষার্থী</div><div class="card-value">${stuCount}</div><div class="card-detail">নিবন্ধিত</div></div>
+        <div class="stat-card teal"><div class="card-title">পাঠানো ফাইল</div><div class="card-value">${fileCount}</div><div class="card-detail">মোট</div></div>
+        <div class="stat-card rose"><div class="card-title">নোটিফিকেশন</div><div class="card-value">${S.notifCount}</div><div class="card-detail">অপঠিত</div></div>
+        <div class="stat-card green"><div class="card-title">AI উত্তর</div><div class="card-value">∞</div><div class="card-detail">যেকোনো বিষয়</div></div>
+      </div>
+      <div class="ai-box">
+        <div class="ai-box-header"><div class="ai-box-title">⚡ দ্রুত শুরু করুন <span class="ai-badge">AI</span></div></div>
+        <div class="ai-body"><button class="btn-generate" onclick="switchTab('ai')">🤖 AI উত্তর তৈরি করুন</button></div>
+      </div>`);
+  } catch (err) {
+    setContent(`<div class="card" style="color:var(--rose)">⚠️ লোড সমস্যা: ${err.message}</div>`);
+  }
+}
+
+const SUBJECTS = ['গণিত','পদার্থবিজ্ঞান','রসায়ন','জীববিজ্ঞান','চিকিৎসা','ইংরেজি','বাংলা','ইতিহাস','ভূগোল','তথ্যপ্রযুক্তি','অন্যান্য'];
+
+function renderAIPanel() {
+  setContent(`
+    <div class="page-header">
+      <div><div class="page-title">🤖 AI উত্তর তৈরি</div><div class="page-sub">যেকোনো বিষয়ে উত্তর পান এবং শিক্ষার্থীদের পাঠান</div></div>
+    </div>
+    <div class="ai-box">
+      <div class="ai-box-header">
+        <div class="ai-box-title">📝 প্রশ্ন লিখুন <span class="ai-badge">AI POWERED</span></div>
+        <span style="font-size:11px;color:var(--text3)">বাংলা বা ইংরেজিতে</span>
+      </div>
+      <div class="ai-body">
+        <div class="subject-chips">
+          ${SUBJECTS.map(s => `<div class="subject-chip" onclick="toggleSubject(this,'${s}')">${s}</div>`).join('')}
+        </div>
+        <textarea class="query-textarea" id="queryInput" placeholder="এখানে প্রশ্ন লিখুন...&#10;&#10;উদাহরণ: নিউটনের গতিসূত্র ব্যাখ্যা করো" rows="5"></textarea>
+        <div class="ai-controls">
+          <div class="ai-controls-left">
+            <select class="lang-select" id="langSelect">
+              <option value="bn">🇧🇩 বাংলায়</option>
+              <option value="en">🇬🇧 English</option>
+              <option value="both">🌐 উভয় ভাষায়</option>
+            </select>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn-secondary" onclick="clearAI()">🗑️ মুছুন</button>
+            <button class="btn-generate" id="generateBtn" onclick="generateAnswer()">✨ উত্তর তৈরি করুন</button>
+          </div>
+        </div>
+        <div class="ai-response" id="aiResponse">
+          <div class="response-header">
+            <div class="response-title">✅ AI উত্তর <span id="subjectTag" style="color:var(--text2);font-weight:400;font-size:11px"></span></div>
+            <span style="font-size:10px;color:var(--text3)" id="wordCount"></span>
+          </div>
+          <div class="response-body" id="responseBody"></div>
+          <div class="response-actions">
+            <button class="btn-action pdf" onclick="downloadPDF()">📄 PDF ডাউনলোড</button>
+            <button class="btn-action send" onclick="openSendModal()">📤 শিক্ষার্থীদের পাঠান</button>
+          </div>
+        </div>
+      </div>
+    </div>`);
+
+  // Restore previous answer if exists
+  if (S.answer) {
+    document.getElementById('aiResponse').classList.add('visible');
+    document.getElementById('responseBody').textContent = S.answer;
+    document.getElementById('wordCount').textContent = `~${S.answer.split(/\s+/).length} শব্দ`;
+    if (S.subject) {
+      document.getElementById('subjectTag').textContent = `· ${S.subject}`;
+      document.querySelectorAll('.subject-chip').forEach(c => {
+        if (c.textContent === S.subject) c.classList.add('active');
+      });
+    }
+  }
+}
+
+async function renderStudents() {
+  try {
+    const res = await db('getStudents');
+    const students = res.students || [];
+    S.students = students;
+    setContent(`
+      <div class="page-header">
+        <div><div class="page-title">🎓 শিক্ষার্থী তালিকা</div><div class="page-sub">মোট ${students.length} জন নিবন্ধিত</div></div>
+      </div>
+      <div class="students-grid">
+        ${students.length === 0
+          ? `<div style="color:var(--text3);padding:20px">এখনো কোনো শিক্ষার্থী নেই।</div>`
+          : students.map(s => `
+            <div class="student-card">
+              <div class="student-ava">${s.name[0].toUpperCase()}</div>
+              <div class="student-name">${s.name}</div>
+              <div class="student-phone">+88${s.phone}</div>
+              <div class="student-status">✅ সক্রিয়</div>
+            </div>`).join('')}
+      </div>`);
+  } catch (err) {
+    setContent(`<div class="card" style="color:var(--rose)">⚠️ ${err.message}</div>`);
+  }
+}
+
+async function renderTeacherFiles() {
+  try {
+    const res = await db('getSentFiles', { user_id: S.user.id });
+    const files = res.files || [];
+    setContent(`
+      <div class="page-header">
+        <div><div class="page-title">📁 পাঠানো ফাইল</div><div class="page-sub">আপনার পাঠানো সকল ফাইল</div></div>
+      </div>
+      <div class="files-list">
+        ${files.length === 0
+          ? `<div class="card"><div style="color:var(--text2);text-align:center;padding:20px">কোনো ফাইল পাঠানো হয়নি</div></div>`
+          : files.map(f => `
+            <div class="file-item">
+              <div class="file-icon">📄</div>
+              <div class="file-meta">
+                <div class="file-name">${f.filename}</div>
+                <div class="file-info">${new Date(f.created_at).toLocaleString('bn-BD')} · ${f.subject}</div>
+                <div class="file-sent-to">→ ${f.to_name}</div>
+              </div>
+              <button class="btn-secondary" style="font-size:11px;padding:6px 11px" onclick='reDownload(${JSON.stringify(f)})'>⬇ PDF</button>
+            </div>`).join('')}
+      </div>`);
+  } catch (err) {
+    setContent(`<div class="card" style="color:var(--rose)">⚠️ ${err.message}</div>`);
+  }
+}
+
+async function renderNotifs() {
+  try {
+    const res = await db('getNotifications', { user_id: S.user.id });
+    const notifs = res.notifications || [];
+    await db('markRead', { user_id: S.user.id });
+    S.notifCount = 0;
+    buildSidebar(); buildMobileNav();
+    document.getElementById('notifBadge').style.display = 'none';
+    setContent(`
+      <div class="page-header">
+        <div><div class="page-title">🔔 নোটিফিকেশন</div><div class="page-sub">সকল বার্তা</div></div>
+      </div>
+      <div class="notif-list">
+        ${notifs.length === 0
+          ? `<div class="card"><div style="color:var(--text2);text-align:center;padding:20px">কোনো নোটিফিকেশন নেই</div></div>`
+          : notifs.map(n => `
+            <div class="notif-item ${n.is_read ? '' : 'unread'}">
+              <div class="notif-dot ${n.type === 'highlight' ? 'highlight' : 'send'}">${n.type === 'highlight' ? '🟡' : '📄'}</div>
+              <div class="notif-text">
+                <div class="notif-msg">${n.message}</div>
+                <div class="notif-meta">${new Date(n.created_at).toLocaleString('bn-BD')} · ${n.from_name}</div>
+              </div>
+            </div>`).join('')}
+      </div>`);
+  } catch (err) {
+    setContent(`<div class="card" style="color:var(--rose)">⚠️ ${err.message}</div>`);
+  }
+}
+
+// ═══════════════════════════════════════
+//  STUDENT PANELS
+// ═══════════════════════════════════════
+async function renderStudentDash() {
+  try {
+    const res = await db('getReceivedFiles', { user_id: S.user.id });
+    const files = res.files || [];
+    setContent(`
+      <div class="welcome-hero">
+        <div class="welcome-text">
+          <div class="welcome-greeting">স্বাগতম</div>
+          <div class="welcome-name">${S.user.name}</div>
+          <div class="welcome-desc">🎓 শিক্ষার্থী · শিক্ষকের কাছ থেকে পান</div>
+        </div>
+        <div class="welcome-emoji">🎓</div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card teal"><div class="card-title">প্রাপ্ত ফাইল</div><div class="card-value">${files.length}</div><div class="card-detail">শিক্ষকের কাছ থেকে</div></div>
+        <div class="stat-card gold"><div class="card-title">অপঠিত নোটিফ</div><div class="card-value">${S.notifCount}</div><div class="card-detail">নতুন বার্তা</div></div>
+      </div>
+      <div class="card" style="text-align:center;padding:28px">
+        <div style="font-size:36px;margin-bottom:10px">📥</div>
+        <div style="font-family:'Playfair Display',serif;font-size:18px;margin-bottom:6px">আপনার ফাইলসমূহ</div>
+        <div style="color:var(--text2);font-size:13px;margin-bottom:14px">শিক্ষকের পাঠানো ফাইল দেখুন ও পড়ুন</div>
+        <button class="btn-generate" onclick="switchTab('files')">📁 ফাইল দেখুন</button>
+      </div>`);
+  } catch (err) {
+    setContent(`<div class="card" style="color:var(--rose)">⚠️ ${err.message}</div>`);
+  }
+}
+
+async function renderStudentFiles() {
+  try {
+    const res = await db('getReceivedFiles', { user_id: S.user.id });
+    const files = res.files || [];
+    setContent(`
+      <div class="page-header">
+        <div><div class="page-title">📥 প্রাপ্ত ফাইল</div><div class="page-sub">শিক্ষকের পাঠানো ফাইলসমূহ · লাইনে ক্লিক করলে শিক্ষককে জানানো হবে</div></div>
+      </div>
+      <div class="files-list">
+        ${files.length === 0
+          ? `<div class="card"><div style="color:var(--text2);text-align:center;padding:20px">এখনো কোনো ফাইল নেই।</div></div>`
+          : files.map(f => `
+            <div class="received-file-item" onclick="openStudentFile(${JSON.stringify(f).replace(/"/g,'&quot;')})">
+              <div class="file-icon">📄</div>
+              <div class="file-meta">
+                <div class="file-name">${f.filename}</div>
+                <div class="file-info">${new Date(f.created_at).toLocaleString('bn-BD')} · ${f.subject}</div>
+                <div style="font-size:11px;color:var(--gold);margin-top:2px">👆 ক্লিক করে পড়ুন</div>
+              </div>
+              <button class="btn-action pdf" style="font-size:11px;padding:7px 11px;flex-shrink:0" onclick="event.stopPropagation();reDownload(${JSON.stringify(f).replace(/"/g,'&quot;')})">⬇ PDF</button>
+            </div>`).join('')}
+      </div>
+      <div id="fileViewArea"></div>`);
+  } catch (err) {
+    setContent(`<div class="card" style="color:var(--rose)">⚠️ ${err.message}</div>`);
+  }
+}
+
+async function renderStudentNotifs() {
+  try {
+    const res = await db('getNotifications', { user_id: S.user.id });
+    const notifs = res.notifications || [];
+    await db('markRead', { user_id: S.user.id });
+    S.notifCount = 0;
+    buildSidebar(); buildMobileNav();
+    document.getElementById('notifBadge').style.display = 'none';
+    setContent(`
+      <div class="page-header">
+        <div><div class="page-title">🔔 নোটিফিকেশন</div></div>
+      </div>
+      <div class="notif-list">
+        ${notifs.length === 0
+          ? `<div class="card"><div style="color:var(--text2);text-align:center;padding:20px">কোনো নোটিফিকেশন নেই</div></div>`
+          : notifs.map(n => `
+            <div class="notif-item ${n.is_read ? '' : 'unread'}">
+              <div class="notif-dot send">📤</div>
+              <div class="notif-text">
+                <div class="notif-msg">${n.message}</div>
+                <div class="notif-meta">${new Date(n.created_at).toLocaleString('bn-BD')}</div>
+              </div>
+            </div>`).join('')}
+      </div>`);
+  } catch (err) {
+    setContent(`<div class="card" style="color:var(--rose)">⚠️ ${err.message}</div>`);
+  }
+}
+
+// ═══════════════════════════════════════
+//  FILE VIEWER (STUDENT)
+// ═══════════════════════════════════════
+function openStudentFile(file) {
+  const area = document.getElementById('fileViewArea');
+  if (!area) return;
+  const lines = (file.content || '').split('\n').filter(l => l.trim());
+  area.innerHTML = `
+    <div class="pdf-viewer" style="margin-top:12px">
+      <div class="pdf-viewer-header">
+        <div style="font-size:14px;font-weight:600">📄 ${file.filename}</div>
+        <button class="btn-action pdf" onclick='reDownload(${JSON.stringify(file).replace(/"/g,"&quot;")})'>⬇ PDF</button>
+      </div>
+      <div class="pdf-content">
+        ${lines.map((l, i) => `<p data-i="${i}" onclick="highlightLine(this,${JSON.stringify(file).replace(/"/g,'&quot;')},${JSON.stringify(l).replace(/"/g,'&quot;')})">${l}</p>`).join('')}
+      </div>
+    </div>`;
+  area.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+async function highlightLine(el, file, lineText) {
+  el.classList.toggle('highlighted');
+  if (el.classList.contains('highlighted')) {
+    try {
+      await db('highlight', {
+        from_id: S.user.id,
+        from_name: S.user.name,
+        teacher_id: file.from_id,
+        line_text: lineText,
+        filename: file.filename,
+      });
+      showToast('শিক্ষককে জানানো হয়েছে!', '🟡');
+    } catch {}
+  }
+}
+
+// ═══════════════════════════════════════
+//  AI GENERATION
+// ═══════════════════════════════════════
+function toggleSubject(el, s) {
+  document.querySelectorAll('.subject-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  S.subject = s;
+}
+
+function clearAI() {
+  document.getElementById('queryInput').value = '';
+  document.getElementById('aiResponse').classList.remove('visible');
+  S.answer = ''; S.question = '';
+}
+
+async function generateAnswer() {
+  const query = document.getElementById('queryInput').value.trim();
+  if (!query) { showToast('প্রশ্ন লিখুন', '⚠️'); return; }
+
+  const btn = document.getElementById('generateBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<div class="spinner"></div> তৈরি হচ্ছে...';
+
+  const lang = document.getElementById('langSelect').value;
+  const langInstr = lang === 'bn' ? 'উত্তরটি সম্পূর্ণ বাংলায় দাও।' : lang === 'en' ? 'Answer in English only.' : 'Provide the answer in both Bengali and English.';
+  const subjectHint = S.subject ? `বিষয়: ${S.subject}। ` : '';
+  const systemPrompt = `তুমি একজন বিশেষজ্ঞ শিক্ষক সহকারী AI। ${subjectHint}গণিত, পদার্থবিজ্ঞান, রসায়ন, জীববিজ্ঞান, চিকিৎসা, ইতিহাস, ভূগোল, সাহিত্য সহ যেকোনো বিষয়ে বিস্তারিত, সঠিক ও শিক্ষামূলক উত্তর দাও। ${langInstr}`;
+
+  const responseDiv = document.getElementById('aiResponse');
+  const body = document.getElementById('responseBody');
+  responseDiv.classList.add('visible');
+  body.innerHTML = `<div class="thinking-dots"><span>●</span><span>●</span><span>●</span> AI চিন্তা করছে...</div>`;
+
+  try {
+    const data = await api('chat', { system: systemPrompt, messages: [{ role: 'user', content: query }], max_tokens: 1500 });
+    const answer = data.content?.map(c => c.text || '').join('') || 'উত্তর পাওয়া যায়নি।';
+    S.answer = answer; S.question = query;
+    body.textContent = answer;
+    document.getElementById('subjectTag').textContent = S.subject ? `· ${S.subject}` : '';
+    document.getElementById('wordCount').textContent = `~${answer.split(/\s+/).length} শব্দ`;
+    showToast('উত্তর তৈরি হয়েছে!', '✅');
+  } catch (err) {
+    body.innerHTML = `<span style="color:var(--rose)">⚠️ সমস্যা হয়েছে: ${err.message}</span>`;
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = '✨ উত্তর তৈরি করুন';
+}
+
+// ═══════════════════════════════════════
+//  PDF
+// ═══════════════════════════════════════
+function downloadPDF(fileObj) {
+  const text = fileObj ? fileObj.content : S.answer;
+  const subject = fileObj ? fileObj.subject : (S.subject || 'সাধারণ');
+  const question = (!fileObj && S.question) ? S.question : '';
+  if (!text) { showToast('কোনো উত্তর নেই', '⚠️'); return; }
+
+  const dateStr = new Date().toLocaleString('bn-BD');
+  const printHTML = `<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><title>EduConnect</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Bengali:wght@700&family=Noto+Sans+Bengali:wght@400;600&display=swap" rel="stylesheet">
+<style>
+body{font-family:'Noto Sans Bengali',Arial Unicode MS,sans-serif;font-size:13pt;color:#1e1e3a;padding:20mm;line-height:1.9}
+.header{border-bottom:3px solid #c9a84c;padding-bottom:12px;margin-bottom:20px}
+.brand{font-family:'Noto Serif Bengali',serif;font-size:18pt;font-weight:700;color:#c9a84c}
+.meta{font-size:10pt;color:#888}
+.lbl{font-weight:600;font-size:11pt;color:#5a6080;margin-top:18px;margin-bottom:6px}
+.qbox{background:#f5f7ff;border-left:4px solid #38bdf8;padding:12px 16px;font-size:12pt;color:#2a2a5a;margin-bottom:18px}
+.abox{background:#fffdf5;border-left:4px solid #c9a84c;padding:16px 18px;font-size:12pt;white-space:pre-wrap;word-break:break-word}
+.foot{margin-top:28px;padding-top:10px;border-top:1px solid #eee;font-size:9pt;color:#aaa;text-align:center}
+@media print{body{padding:15mm}@page{size:A4;margin:10mm}}
+</style></head><body>
+<div class="header"><div class="brand">📚 EduConnect — AI উত্তর</div><div class="meta">তারিখ: ${dateStr} | বিষয়: ${subject}</div></div>
+${question ? `<div class="lbl">প্রশ্ন</div><div class="qbox">${question.replace(/</g,'&lt;')}</div>` : ''}
+<div class="lbl">উত্তর</div><div class="abox">${text.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>
+<div class="foot">EduConnect — শিক্ষক ও শিক্ষার্থীর সেতু</div>
+</body></html>`;
+
+  const win = window.open('', '_blank', 'width=794,height=1123');
+  if (!win) { showToast('Popup block করা আছে! Allow করুন।', '⚠️'); return; }
+  win.document.write(printHTML);
+  win.document.close();
+  win.onload = () => setTimeout(() => { win.focus(); win.print(); }, 800);
+  showToast('PDF প্রিন্ট ডায়ালগ খুলছে...', '📄');
+}
+
+function reDownload(file) { downloadPDF(file); }
+
+// ═══════════════════════════════════════
+//  SEND MODAL
+// ═══════════════════════════════════════
+async function openSendModal() {
+  if (!S.answer) { showToast('আগে উত্তর তৈরি করুন', '⚠️'); return; }
+  S.selectedStudents = [];
+
+  const list = document.getElementById('sendToList');
+  list.innerHTML = '<div style="color:var(--text3);padding:10px;font-size:13px">লোড হচ্ছে...</div>';
+  document.getElementById('sendModal').classList.add('open');
+
+  try {
+    const res = await db('getStudents');
+    const students = res.students || [];
+    S.students = students;
+    list.innerHTML = students.length === 0
+      ? `<div style="color:var(--text3);font-size:13px;padding:10px">কোনো শিক্ষার্থী নেই।</div>`
+      : students.map(s => `
+        <div class="send-to-item" id="sti_${s.id}" onclick="toggleSendTo('${s.id}','${s.name}')">
+          <div style="width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--teal),#60a5fa);display:flex;align-items:center;justify-content:center;font-weight:700;color:#0a0c12">${s.name[0].toUpperCase()}</div>
+          <div><div style="font-size:13px;font-weight:600">${s.name}</div><div style="font-size:11px;color:var(--text3)">+88${s.phone}</div></div>
+          <div class="item-check" id="chk_${s.id}"></div>
+        </div>`).join('');
+  } catch (err) {
+    list.innerHTML = `<div style="color:var(--rose)">⚠️ ${err.message}</div>`;
+  }
+}
+
+function toggleSendTo(id, name) {
+  const idx = S.selectedStudents.findIndex(s => s.id === id);
+  if (idx > -1) {
+    S.selectedStudents.splice(idx, 1);
+    document.getElementById('chk_' + id).style.background = '';
+    document.getElementById('sti_' + id).classList.remove('selected');
+  } else {
+    S.selectedStudents.push({ id, name });
+    document.getElementById('chk_' + id).style.background = 'var(--green)';
+    document.getElementById('sti_' + id).classList.add('selected');
+  }
+}
+
+function closeSendModal() { document.getElementById('sendModal').classList.remove('open'); }
+
+async function confirmSend() {
+  if (S.selectedStudents.length === 0) { showToast('শিক্ষার্থী বেছে নিন', '⚠️'); return; }
+  const btn = document.querySelector('#sendModal .btn-primary');
+  btn.disabled = true; btn.innerHTML = '<div class="spinner"></div> পাঠানো হচ্ছে...';
+  try {
+    const filename = `উত্তর_${S.subject || 'সাধারণ'}_${new Date().toLocaleDateString('bn-BD').replace(/\//g, '-')}.pdf`;
+    await db('sendFile', {
+      from_id: S.user.id, from_name: S.user.name,
+      to_ids: S.selectedStudents,
+      content: S.answer, subject: S.subject || 'সাধারণ', filename,
+    });
+    closeSendModal();
+    showToast(`${S.selectedStudents.length} জনকে পাঠানো হয়েছে!`, '✅');
+    S.selectedStudents = [];
+  } catch (err) {
+    showToast('পাঠাতে সমস্যা: ' + err.message, '❌');
+  }
+  btn.disabled = false; btn.innerHTML = '✅ পাঠিয়ে দিন';
+}
+
+// ═══════════════════════════════════════
+//  NOTIF MODAL
+// ═══════════════════════════════════════
+async function openNotifModal() {
+  document.getElementById('notifModal').classList.add('open');
+  const list = document.getElementById('notifModalList');
+  list.innerHTML = '<div style="color:var(--text3);padding:10px">লোড হচ্ছে...</div>';
+  try {
+    const res = await db('getNotifications', { user_id: S.user.id });
+    await db('markRead', { user_id: S.user.id });
+    S.notifCount = 0;
+    buildSidebar(); buildMobileNav();
+    document.getElementById('notifBadge').style.display = 'none';
+    const notifs = res.notifications || [];
+    list.innerHTML = notifs.length === 0
+      ? `<div style="color:var(--text3);text-align:center;padding:20px">কোনো নোটিফিকেশন নেই</div>`
+      : notifs.map(n => `
+        <div class="notif-item">
+          <div class="notif-dot ${n.type === 'highlight' ? 'highlight' : 'send'}">${n.type === 'highlight' ? '🟡' : '📄'}</div>
+          <div class="notif-text">
+            <div class="notif-msg">${n.message}</div>
+            <div class="notif-meta">${new Date(n.created_at).toLocaleString('bn-BD')} · ${n.from_name || ''}</div>
+          </div>
+        </div>`).join('');
+  } catch (err) {
+    list.innerHTML = `<div style="color:var(--rose)">⚠️ ${err.message}</div>`;
+  }
+}
+function closeNotifModal() { document.getElementById('notifModal').classList.remove('open'); }
+
+// ═══════════════════════════════════════
+//  TOAST
+// ═══════════════════════════════════════
+function showToast(msg, icon = 'ℹ️') {
+  const c = document.getElementById('toastContainer');
+  const t = document.createElement('div');
+  t.className = 'toast ' + (icon === '✅' ? 'success' : icon === '📄' ? 'info' : icon === '❌' ? 'err' : '');
+  t.innerHTML = `<span style="font-size:16px">${icon}</span><span>${msg}</span>`;
+  c.appendChild(t);
+  setTimeout(() => t.remove(), 3500);
+}
+</script>
+</body>
+</html>
